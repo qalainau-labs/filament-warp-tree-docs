@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-11-28
+
+### Fixed
+
+- The chosen branch in the tree navigation (for example “All”) and the tree's text links were hard to read with light panel colors such as Amber, Yellow or Green (contrast 2.7–2.9). They now use the panel's primary-700 on a primary-50 background, which reads at 4.5:1 or more with every Filament color; dark mode is unchanged.
+
 ## [1.1.3] - 2026-11-28
 
 ### Fixed
