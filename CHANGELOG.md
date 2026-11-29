@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-11-30
+
+### Fixed
+
+- When the connection dropped while you dragged table rows onto a branch of the tree navigation, the rows were moved but still showed in the table, still ticked, with no message. The table and the tree are now reloaded, the ticks are cleared, and a yellow notice says the move could not be confirmed. Moving items on a tree page, and the tree's own buttons, now show the same notice instead of reloading silently.
+- With Filament 5.12.1, when someone else deleted an item while you had its window open (rename, move, merge, delete, add under, the edit form or your own row button), saving closed the window without saying why, and your own row buttons showed a 404 error. The window now closes with the “no longer exists” notice and the tree is read again, as with earlier Filament versions.
+
 ## [1.1.4] - 2026-11-28
 
 ### Fixed
