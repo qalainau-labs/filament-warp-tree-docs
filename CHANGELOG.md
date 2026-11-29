@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-11-30
+
+### Fixed
+
+- With Filament 5.12.1, "Add under" and the edit window (`$editsInModal`) did nothing when the tree page's resource (or a relation manager's related resource) has a create or edit page: Filament gave these actions the page's URL and no longer opens a window for them. They always open their window now.
+- When the tree's form has the parent or order field (for example `parent_id` and `sort`), adding an item under another one failed with a server error, because the empty fields were saved as null. The new item now goes at the end of the chosen parent, as before, and those fields are left out (the edit window already did this).
+
 ## [1.1.5] - 2026-11-30
 
 ### Fixed
