@@ -4,6 +4,14 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.9] - 2026-11-30
+
+### Fixed
+
+- When a move was refused because the tree would get too deep, the notice said only “can’t go there”. It now names the item it can’t go under (““Legal” can’t go under “Boston”: the tree may be at most 3 levels deep.”).
+- The delete window said “No orders / orders to notify are filed under …” when nothing was filed under the item, which read as nonsense with more than one kind of record. It now says “Nothing is linked directly to “…” (orders / orders to notify).”, so it is clear that records of the items under it are not counted (all languages).
+- Korean, Chinese, Italian and Portuguese: clearer wording in the merge window (the item to merge into, the count of items under it), the delete window and the depth notice.
+
 ## [1.1.8] - 2026-11-30
 
 ### Fixed
