@@ -4,6 +4,15 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-11-30
+
+### Fixed
+
+- When the server didn't answer twice in a row, the tree (tree page, tree navigation, checkbox tree, select tree) stayed empty with no way to reload it. It now says so and shows a “Try again” button. A search that got no answer no longer leaves the previous results on screen.
+- Under heavy load, opening a row of a table tree could show an error in the browser console.
+- While typing a new search in SelectTree, an older answer could briefly show “Nothing matches what you typed.”, even though the new search was still running.
+- Korean: the delete and merge windows name what is moved (for example the orders) instead of a generic “data”, and the wording is consistent across the tree.
+
 ## [1.1.6] - 2026-11-30
 
 ### Fixed
