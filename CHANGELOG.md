@@ -4,6 +4,16 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-11-30
+
+### Security
+
+- `TreePage::canAccess()` now also asks the resource policy's `viewAny`. Filament checks the page and the resource's `canAccess()` on every Livewire call, but when an app overrides the resource's `canAccess()` (owners only, for example) `viewAny` was checked only when the page was opened, so someone refused `viewAny` after opening the page could still mount actions by name and call the tree's Livewire methods.
+
+### Fixed
+
+- **The add dialog had no fields when the resource had no `form()`.** A resource that only has the tree page often keeps Filament's empty `form()`. `TreePage`, `TreeWidget` and `TreeRelationManager` used that empty form, so *New …* and *Add below* opened a dialog with nothing in it, and pressing *Create* inserted an item without a name and failed with a server error. When the form has no components, the dialog now has the name field, as on a page without a resource. A `form()` with fields is used as before.
+
 ## [1.1.9] - 2026-11-30
 
 ### Fixed

@@ -657,6 +657,7 @@ What people can do:
 - **Keyboard**: ↑ ↓ to move between items, → ← to open and close, **Alt + ↑ ↓** to move an item among its siblings, **Alt + →** to put it under the item above, **Alt + ←** to move it out of its parent, **F2** to rename, **Delete** to delete. Moves are announced to screen readers.
 - **Move to…** and **Merge into…** choose the target with a `SelectTree`, for targets far away in a large tree. Merging moves the children and the records to the target, then deletes the item.
 - **Delete** asks what happens to the items under it (move them up, or delete them too) and where the records go. It can't be deleted until the records have a place, unless `TreeRecords::make(...)->canBeEmpty()` allows leaving them empty (a `BelongsToMany` link can always be removed).
+- **Add** (*New department* above the tree, and *Add below* on each item) opens the resource's `form()` in a dialog. A resource that only has the tree page often has no `form()` (Filament's default is empty): then the dialog has just the name field (the title attribute, required), so you don't need to write a form only for this page. Override `getTreeNodeForm(Schema $schema)` on the page to use another form.
 - **History** lists who changed what, newest first. People limited to a branch (`visibleSubtree()`) see only the changes about items in their branch: a change that names an item they cannot see (a move from another branch, a merge into one, a move to or from the top level) is left out.
 
 How it stays correct:
