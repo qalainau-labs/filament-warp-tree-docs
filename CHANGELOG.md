@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-11-30
+
+### Fixed
+
+- Korean: after moving an item within the same level, the notice said it was moved “under the top level” (since 1.1.7). Move notices now say “moved (place: …)”. The history window uses one sentence form for every change, and the delete window says what is linked to the item instead of “what is here”.
+
 ## [1.1.7] - 2026-11-30
 
 ### Fixed
