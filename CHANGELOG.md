@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.1.11] - 2026-12-01
+
+### Fixed
+
+- **`TreePathColumn` ran queries for every distinct value on the page.** Each row read its own value, and the parents and child counts of it, so a list with 20 categories ran about 80 queries against the tree table and 50 categories about 200. The column now reads the values of all the rows on the page in one go the first time it shows a path (one query for the values and one per level of parents, however many rows or values there are), shares what it read between the copies Filament makes of the column for each row, and no longer counts children, which a path does not need. Paths are shown exactly as before, and changing the page, the sort or the filters reads the new page's values.
+
 ## [1.1.10] - 2026-11-30
 
 ### Security
