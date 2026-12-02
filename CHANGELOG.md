@@ -2,7 +2,22 @@
 
 All notable changes to `qalainau/filament-warp-tree` are documented here.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-03
+
+### Added
+
+Ten features. Every one is off until you turn it on: trees that don't use them render the same HTML and behave as before.
+
+- **Where items may go: `canContain(?Model $parent, Model $child)`** on `TreePage`, `TreeWidget` and `TreeRelationManager`, `TreeGrid::canContain()` for table trees, and `SelectTree::canContain()` for forms. The server checks it for dragging, *Move to…*, *Merge into…*, *Add below*, copying, undoing a delete and every row of a CSV import, and the notice names both items. In `SelectTree` the parents a record may not go under are greyed out and refused.
+- **Copy a branch: `$hasCopy`.** *Copy* on each row copies the item and everything under it (up to 500 items) to the end of the chosen parent. Records filed under the items are copied only for `TreeRecords` marked `->copyable()`, with a checkbox in the dialog.
+- **Sort the items under an item: `$hasSortChildren`.** *Sort children* on each row and *Sort the top level* in the header, A → Z or Z → A by the title or a column from `getTreeSortColumns()`, in the order people read names (capitals and small letters together, *Room 9* before *Room 10*). The person must be allowed to change every item that moves.
+- **Undo a change: `$hasUndo`.** *Undo* in the History dialog puts back a rename, move, add, copy, sort, delete or merge after a confirmation that says what will be undone. Deleted items come back with their keys, place, children and records; `SoftDeletes` models are restored. A change that something later depends on is not offered, and the reason is shown instead. No migration: what an undo needs is kept in `warp_tree_changes`.
+- **Check a CSV import first: `$csvPreview`.** *Import CSV* gets a second step that shows what the import would add, rename and move, with names, before anything is written.
+- **Open the branches that matter: `expandWhen(Builder $query): ?Builder`** on the tree pages, and `->expandWhen()` on the tree next to a table and the table tree. The branches leading to the matching items are opened when the page is shown.
+- **Remember open branches: `$remembersOpen`** on the tree pages and `->rememberOpen()` on the tree next to a table (open branches and scroll, in the browser's local storage, per address, user and tenant), and `->rememberOpen()` on the table tree (per user, in the application cache rather than the session: a request ending later would write the old session back).
+- **Columns, one level at a time: `SelectTree::cascader()`.** The tree as columns side by side, with the path highlighted, keyboard support, search, and one column at a time on narrow screens.
+- **A read-only tree in an infolist: `TreeEntry`.** From an array or a relationship, with badges, descriptions, icons, `defaultOpenLevel()`, `expandWhen()` and *Expand all* / *Collapse all*. Drawn with `<details>`, so it needs no requests after the page.
+- **Table trees and `->poll()`.** Checked and documented: a polled table tree keeps its opened rows, *Show more* counts and scroll position, and shows renames and moves made by others.
 
 ## [1.2.0] - 2026-12-01
 

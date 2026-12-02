@@ -42,7 +42,9 @@ Open a department, search *“inside bos”*, drag a team to another branch, and
 | Checkboxes on a tree, where a parent can be checked, partly checked or empty | [`CheckboxTree`](#checkboxes-on-a-tree) |
 | A small tree edited inside the form of its record (menu links, chapters), saved as JSON or as rows | [`TreeBuilder`](#editing-a-tree-inside-a-form) |
 | To switch from codewithdennis/filament-select-tree by changing one line | [`Compat\SelectTree`](#coming-from-codewithdennisfilament-select-tree) |
+| Deep categories chosen one level at a time, in columns side by side | [`SelectTree::cascader()`](#columns-one-level-at-a-time-cascader) |
 | *Sales › East › Boston* in tables and infolists | [`TreePathColumn`, `TreePathEntry`](#showing-the-path-in-tables-and-infolists) |
+| A read-only tree on a view page: the steps of a run with the failed ones opened, a bill of materials | [`TreeEntry`](#a-read-only-tree-in-an-infolist) |
 | A table filtered by a branch, including everything under it | [`TreeFilter`](#filtering-a-table-by-a-branch) |
 | The tree on the left of a list page: click a branch to filter the table, drag rows onto a branch to move them | [`HasTreeNavigation`](#a-tree-next-to-a-table) |
 | A table whose rows are the tree — a chart of accounts or a budget — with totals on the parent rows and indent / outdent | [`->warpTree()`, `HasTreeGrid`](#the-rows-of-a-table-as-a-tree) |
@@ -51,6 +53,9 @@ Open a department, search *“inside bos”*, drag a team to another branch, and
 | A page to drag, rename, add, merge and delete items — with the records moved along | [`TreePage`](#editing-the-tree) |
 | The same tree on a dashboard, or for the items of one record | [`TreeWidget`](#the-tree-as-a-widget), [`TreeRelationManager`](#in-a-relation-manager) |
 | A tree that never gets deeper than three levels | [`$maxDepth`](#a-depth-limit) |
+| Stores only under regions, accounts only under groups | [`canContain()`](#where-items-may-go-cancontain) |
+| Copy a branch, sort the items under an item, undo a change from the history | [`$hasCopy`](#copying-a-branch), [`$hasSortChildren`](#sorting-the-items-under-an-item), [`$hasUndo`](#undoing-a-change) |
+| The tree opened where it matters, and as people left it | [`expandWhen()`, `$remembersOpen`](#opening-the-branches-at-first) |
 | Only items of the tree accepted by your API | [`TreeNode`](#validation-rule) |
 
 Every part:
@@ -189,6 +194,8 @@ SelectTree::make('region_id')->tree(Region::class, 'name')
 | `orphansAsRoots(bool $condition = true)` | Show items whose parent is filtered out (by `modifyQueryUsing`) as roots. Off by default: such items can't be reached by opening branches, so they are not offered. |
 | `withTrashed(bool $condition = true)` | Include soft-deleted items. |
 | `onlyVisibleSubtree(bool $condition = true)` | Offer only the branch the person may see — see [Who sees what](#who-sees-what). |
+| `cascader(bool\|Closure $condition = true)` | Show the tree as columns side by side instead of an indented list — see [Columns, one level at a time](#columns-one-level-at-a-time-cascader). Off by default. |
+| `canContain(Closure $condition)` | Offer only the parents this record may be filed under: `fn (Model $parent, ?Model $record): bool`. Items it returns `false` for are shown greyed out, and the server refuses them — see [Where items may go](#where-items-may-go-cancontain). Not applied to array trees or to `prepend()`/`append()` items. |
 
 ### Icons
 
@@ -231,6 +238,26 @@ SelectTree::make('department_id')
 - A tree with a loop (an item that is its own ancestor) does not hang: the path stops where the loop starts.
 - Values sent by the browser that can't be keys (`'abc'` for an integer key) are ignored before they reach the database, so PostgreSQL doesn't fail.
 - In an array tree every value must be unique; the same value twice throws an `InvalidArgumentException`.
+
+### Columns, one level at a time (cascader)
+
+For deep trees that people walk down one level at a time — *Fasteners › Bolts › Hex bolts*, *Country › State › City* — `cascader()` shows each level as a column. Clicking an item with children opens its column to the right; clicking an item without children chooses it.
+
+```php
+SelectTree::make('category_id')
+    ->relationship('category', 'name')
+    ->cascader()
+
+// Only the lowest level can be chosen: groups only open the next column
+SelectTree::make('category_id')->relationship('category', 'name')->cascader()->leavesOnly()
+```
+
+- **Choosing a group.** Without `leavesOnly()`, a group can be chosen too: the row under the pointer (or the keyboard) shows a *Select* button. With `leavesOnly()` the button is not there.
+- **The path stays highlighted.** Every column shows which item its next column belongs to, and the chosen item is marked when the list opens again.
+- **Keyboard.** ↑ ↓ move inside a column, → opens the next column, ← goes back, Enter chooses, Esc closes.
+- **Search** works as in the plain list: typing switches to the list of matches with their paths, and clearing the box brings the columns back.
+- **Narrow screens.** Below 640 px (or when the field is narrower than 480 px) one column is shown at a time, with *‹ Back* to go up.
+- Everything else is the same as the plain `SelectTree`: `multiple()`, `selectDescendants()`, `disabledOptions()`, `prepend()`, loading 100 children at a time, the stored value.
 
 ### Checkboxes on a tree
 
@@ -378,6 +405,40 @@ TreePathEntry::make('account')->tree($accounts)->pathSeparator(' / ')
 
 A key that is not in the tree is shown as it is. The state may also be a related model (`TreePathColumn::make('department')`).
 
+### A read-only tree in an infolist
+
+`TreeEntry` shows a tree on a view page: the steps of an import with the failed ones opened, a bill of materials, a chart of accounts, the categories of a product. Nothing can be changed and nothing is loaded later: the whole tree (up to 2,000 items) is drawn with the page, with plain `<details>` elements, so it also works in print and without JavaScript.
+
+```php
+use Qalainau\FilamentWarpTree\Infolists\TreeEntry;
+
+// The state is an array: [['label' => …, 'children' => […]], …] or [key => 'Label']
+TreeEntry::make('run.steps')
+    ->badge(fn (array $item): ?string => $item['duration'] ?? null)
+    ->badgeColor(fn (array $item): string => ($item['status'] ?? null) === 'failed' ? 'danger' : 'gray')
+    ->description(fn (array $item): ?string => $item['error'] ?? null)
+    ->expandWhen(fn (array $item): bool => ($item['status'] ?? null) === 'failed')
+
+// A table of its own, read once for the page
+TreeEntry::make('accounts')
+    ->relationship('accounts', 'name')
+    ->defaultOpenLevel(1)
+```
+
+| Method | What it does |
+| --- | --- |
+| `tree(array\|Closure $tree)` | The tree, when it is not the entry's state. Arrays are written as for `SelectTree::tree()`; each item may carry its own `badge`, `badgeColor`, `description` and `icon`. |
+| `relationship(string $name, string $titleAttribute = 'name', string $parentAttribute = 'parent_id', ?Closure $modifyQueryUsing = null)` | Read the tree from a relationship of the record. |
+| `badge(Closure $badge)` / `badgeColor(Closure $color)` | A badge at the end of each row and its colour (`gray`, `primary`, `success`, `warning`, `danger`, `info`). The closure gets `$item` (the array item, or `['record' => $model, …]`). |
+| `description(Closure $description)` | A second, smaller line under the label. |
+| `icon(…)` / `leafIcon(…)` | An icon before each item, and another for items without children. |
+| `defaultOpenLevel(int $level)` | Open the branches down to this level (0, the default, opens nothing). |
+| `expandWhen(Closure $condition)` | Open the branches leading to the items the closure returns `true` for. |
+| `expandAll()` | Open everything. *Expand all* and *Collapse all* are shown above the tree in any case. |
+| `maxItems(int $maxItems = 2000)` | The most items drawn. Beyond that, a line says how many were left out. |
+
+An empty tree shows the entry's `placeholder()`.
+
 ### Validation rule
 
 `SelectTree` validates by itself. For other fields and for APIs, use `TreeNode`:
@@ -468,6 +529,7 @@ $table->toolbarActions([MoveToBranchBulkAction::make()]);
 | `heading(?string $heading)` · `allLabel(?string $label)` | The title above the tree (default none) and the name of the row that removes the filter (default *All*). |
 | `icon(…)` · `leafIcon(…)` | Icons before the branches, as in `SelectTree`. A closure gets `$record` and `$hasChildren`. |
 | `defaultOpenLevel(int $level)` · `pageSize(int $size)` · `width(string $width)` | Branches opened at first, children read at once (default 100) and the width of the tree (default `17rem`). |
+| `expandWhen(Closure $condition)` · `rememberOpen()` | Reveal matching nodes by opening their ancestors; optionally remember open branches and scroll for this URL. |
 
 How it stays correct:
 
@@ -533,6 +595,9 @@ What people see:
 | `titleAttribute(?string $column)` | The name of a row in notices and in the history (default: the resource's `$recordTitleAttribute`, or the tree column). |
 | `maxDepth(?int $depth)` | How many levels the tree may have (top level = 1), as on the [tree page](#a-depth-limit). Indenting a row whose branch would end up deeper is refused. |
 | `defaultOpenLevel(int $level)` | Levels opened when the table is first shown (`1` shows the rows under the top level). Default 0. |
+| `expandWhen(Closure $condition)` | Open the rows above the rows that match: `fn (Builder $query): Builder => $query->where('status', 'failed')`. Adds to `defaultOpenLevel()`; a row the person closes stays closed. |
+| `rememberOpen(bool $condition = true)` | Keep which rows were opened or closed in the application cache (per page, table, user and tenant, for 90 days), so they are the same after leaving the page and coming back, also in another browser of the same person. It is kept in the cache rather than the session, because a request that ends later (another widget, a poll) writes the whole session back and would undo a row opened meanwhile. A new search or filter still starts afresh. |
+| `canContain(Closure $condition)` | Where a row may be put: `fn (?Model $parent, Model $child): bool` — see [Where items may go](#where-items-may-go-cancontain). Indent and outdent are refused when it returns `false`. |
 | `pageSize(int $size)` | How many rows under one row are shown before *Show more* (default 100, at most 500). |
 
 In your own code or tests, the same moves are methods of the page; they check exactly what the buttons check:
@@ -549,6 +614,7 @@ How it stays correct:
 - **Rows are read through the table's query**, so tenancy, `ScopedToVisibleSubtree`, the relation manager's owner record and your `modifyQueryUsing()` apply to the rows, the counts, the parents shown during a search and the totals. A row whose parent is not in the table (another branch, another team) is shown on the top level.
 - **Changing the parent** is checked on the server every time, whatever the browser sends: the row and the new parent must be rows of this table (the key of another team's row changes nothing), the person must be allowed to edit the row (the resource's `canEdit()`, the relation manager's `canEdit()`, or the policy's `update` on a widget), a row can't go under itself or under a row below it, `maxDepth()` holds, and people who see only their branch can't move a row to the top level. A refused move changes nothing and a notice says why. Moves are written to the history of the [tree page](#editing-the-tree) (`warp_tree_changes`), so run `php artisan migrate` once.
 - **Nothing stale.** After a move — or a refused one — the rows, the counts and the totals are read again. Which rows are open is kept on the server and can't be set from the browser.
+- **Refreshing by itself.** Filament's `->poll('10s')` on the table works with the tree: each refresh keeps the rows that were opened, the *Show more* counts and the scroll position, and shows what others changed meanwhile — a renamed row, a row moved to another parent, new totals.
 
 Not supported with `->warpTree()`: grouping rows (`groups()`), reordering rows by dragging (`reorderable()`, use [`TreePage`](#editing-the-tree) for that), tables without a query (`records()`) and `BelongsToMany` relation managers — in those cases the table is shown as it is, without the tree. Filament's column summaries (`->summarize()`) count every row once, as before.
 
@@ -680,6 +746,85 @@ How it stays correct:
 | `protected static bool $hasCsvActions` | Show *Export CSV* and *Import CSV* above the tree — see [CSV](#several-items-at-once-all-branches-csv). |
 | `protected static ?int $maxDepth` | How many levels the tree may have — see [A depth limit](#a-depth-limit). |
 
+### Where items may go (canContain)
+
+Some items only belong under certain others: a store under a region, never under another store; an account under a group, never under a posting account. `canContain()` on the page says so, and the server checks it for every way an item can get somewhere — dragging, *Move to…*, *Merge into…* (for each child that moves along), *Add below*, copying, undoing a delete, and the CSV import:
+
+```php
+use Illuminate\Database\Eloquent\Model;
+
+class LocationTree extends TreePage
+{
+    protected static string $resource = LocationResource::class;
+
+    public function canContain(?Model $parent, Model $child): bool
+    {
+        return match ($child->type) {
+            'region' => $parent === null,                  // regions only at the top level
+            'store' => $parent?->type === 'region',
+            default => true,
+        };
+    }
+}
+```
+
+- `$parent` is `null` for the top level. `$child` is the item being placed (for *Add below*, the new item with the form's values, before it is saved).
+- A refused change changes nothing and the notice names both items (*“Store 12” can’t be put under “Store 7”*). A refused CSV row rejects the whole file and names its line.
+- While dragging, the tree does not ask the server about every possible drop: a refused drop is put back, and the notice says why.
+- The same rule on a [table tree](#the-rows-of-a-table-as-a-tree): `TreeGrid::make()->canContain(fn (?Model $parent, Model $child): bool => …)`. In a form, `SelectTree::make('parent_id')->canContain(fn (Model $parent, ?Model $record): bool => …)` greys out the parents a record may not be filed under.
+
+### Copying a branch
+
+```php
+protected static bool $hasCopy = true;
+```
+
+Each row gets *Copy*: choose where the copy goes, and the item is copied with everything under it, in the same order, at the end of the chosen parent (or the top level). Up to 500 items are copied at once; a larger branch is refused before anything is written. When the top level of the target already has an item with the same name, the copy is called *Name (copy)*; the names under it stay as they are.
+
+The records filed under the items (`getTreeRecords()`) are **not** copied unless you allow it per kind of record, because copying them is a business decision — copying a department should not double its orders:
+
+```php
+TreeRecords::make(Checklist::class, 'department_id')->label('checklist|checklists')->copyable(),
+```
+
+With at least one `copyable()` kind, the dialog has a box *Also copy the checklists filed under it*. For a foreign-key column, each record row is copied with the new item's key; for a `BelongsToMany` relationship, the same records are linked to the copy as well.
+
+Copying needs `canCreate()`. People limited to a branch can copy only inside it. The depth limit counts the whole copied branch, and `canContain()` is asked for the copied item under its new parent (the items under it keep the parents they had).
+
+### Sorting the items under an item
+
+```php
+protected static bool $hasSortChildren = true;
+
+// Optional: the columns people can sort by (default: the title attribute)
+public function getTreeSortColumns(): array
+{
+    return ['name' => __('Name'), 'code' => __('Code')];
+}
+```
+
+Each item with children gets *Sort children*, and the header gets *Sort the top level* for people who see the whole tree. People choose the column and A → Z or Z → A. Names are compared as people read them in the current language: capitals and small letters together, numbers by value (*Room 9* before *Room 10*). It sorts the items directly under the item (up to 2,000), not the levels below.
+
+It needs an order column (`getTreeOrderColumn()`) or kalnoy/nestedset. Because a sort moves every item under the parent, the person must be allowed to change each of them (`canEdit()`, the same as dragging one); otherwise nothing is sorted and the notice names the item. One sort adds one entry to the history.
+
+### Undoing a change
+
+```php
+protected static bool $hasUndo = true;
+```
+
+The *History* dialog then has an *Undo* button on each change that can still be undone: a rename, a move, an added item, a copy, a sort, a delete (with or without the items under it) and a merge. After a confirmation that says what will be undone, the tree is put back as it was — deleted items come back with their keys, place, children and the records that were filed under them — and the history gets an *Undone* entry. A change can be undone once.
+
+A change can't be undone (the button is replaced by the reason) when:
+
+- an item it touched has been changed since (*“Sales” has changed since then (2 hours ago)*) — undo the later change first;
+- an added or copied item has had items or records put under it since;
+- the person may not do the opposite change (undoing a delete needs `canCreate()`, undoing an add needs `canDelete()`, and so on), or the change touches items outside their branch;
+- it is older than the last 1,000 changes of the tree, or it was recorded by a version before 1.3 (deletes and merges did not save what was needed);
+- more than 5,000 records were filed under deleted items.
+
+Models with `SoftDeletes` get their rows restored with `restore()`. Every undo runs in one database transaction and checks the history again, so two people pressing *Undo* at the same time can't both succeed. No migration is needed: what an undo needs is kept in the existing `warp_tree_changes` table.
+
 ### Restricting pages per role
 
 When your app has roles that decide, screen by screen, who may open a page and who may only look at it, tell the plugin. The rules are checked for every `TreePage` in the panel:
@@ -802,6 +947,10 @@ class CategoryTree extends TreePage
 
 Every row is checked before anything is written: ids and parents must be items the person can see (another team's id, or one outside the person's branch, is *not in this tree*), `canCreate()` and `canEdit()` must allow the change, nothing may end up inside itself, and the depth limit holds. If one row is refused, nothing is changed and the notice names the row. The changes are then made in one database transaction and written to the history one by one.
 
+**Checking an import before it runs.** With `protected static bool $csvPreview = true;` *Import CSV* has two steps. After choosing the file, the second step says what the import would do — *Added: 2. Renamed: 1. Moved to another parent: 1* — with the first five names of each kind (*Legal → Legal & Compliance*, *HR: Top level → Legal*), or why the file would be refused. Nothing is changed until *Import* is pressed, and then the file is checked again against the tree as it is at that moment: if someone deleted or moved an item in between, the import is refused as usual.
+
+The preview runs the real import inside a database transaction and rolls it back, so it is exact — the same checks, the same counts. Two things follow from that: model events and observers run during the preview too (send mail and notifications from queued jobs dispatched `afterCommit`, not directly from an observer), and on MySQL the auto-increment counter still moves on. Off by default; without it the dialog is the one step it always was.
+
 Good to know: names that start with `=`, `+`, `-` or `@` are exported with a leading `'` so that spreadsheet programs don't run them as formulas (the import takes it off again). New items get only their name, so a model with other required columns needs defaults for them. `path` is there for reading; the import ignores it.
 
 ### A depth limit
@@ -841,6 +990,24 @@ class DepartmentTree extends TreePage
 - A negative number counts as `0`. A level deeper than the tree is simply the whole tree. At most 50 branches are opened this way, so a very large tree still opens fast.
 - It only decides the first view: people can still open and close branches, and *Expand all* and *Collapse all* work as usual.
 - Override `getDefaultOpenLevel(): int` to decide it at run time. `TreeWidget` and `TreeRelationManager` take the same setting.
+
+**Opening the branches that matter.** To show certain items right away — the departments with open issues, the categories without a price — override `expandWhen()` and add your conditions to the query. The branches leading to the matching items are opened when the page is shown:
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+
+public function expandWhen(Builder $query): ?Builder
+{
+    return $query->where('status', 'failed');      // return null to open nothing
+}
+```
+
+- It adds to `$defaultOpenLevel`; it doesn't close anything.
+- The query is the tree's query (tenancy and [Who sees what](#who-sees-what) included), so it never opens a branch the person can't see. At most 200 matches are used.
+- A match that is beyond the first `$pageSize` children of its parent still needs *Show more…*.
+- The same on a [tree next to a table](#a-tree-next-to-a-table) and a [table tree](#the-rows-of-a-table-as-a-tree): `->expandWhen(fn (Builder $query): Builder => $query->where('status', 'failed'))`.
+
+**Remembering what was open.** With `protected static bool $remembersOpen = true;` the page keeps which branches are open (up to 500) and how far the tree was scrolled, and shows them again on the next visit. It is kept in the browser's local storage, per page address, user and tenant, so nothing is stored on the server. What was remembered wins over `$defaultOpenLevel` and `expandWhen()`; a person who clears the browser's storage gets those back. When the browser doesn't allow storage, the page simply opens as without it. The [tree next to a table](#a-tree-next-to-a-table) takes `->rememberOpen()` and keeps it the same way; the [table tree](#the-rows-of-a-table-as-a-tree) takes `->rememberOpen()` and keeps it in the application cache, per user.
 
 ### The tree as a widget
 
