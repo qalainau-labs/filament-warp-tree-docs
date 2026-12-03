@@ -2,6 +2,14 @@
 
 All notable changes to `qalainau/filament-warp-tree` are documented here.
 
+## [Unreleased]
+
+## [1.4.0] - 2026-12-04
+
+### Added
+
+- When Warp Audit is installed, moving tree nodes is recorded as one named operation (`warp-tree.move`) instead of many separate changes.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added
