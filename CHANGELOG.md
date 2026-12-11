@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-11
+
+### Fixed
+
+- Pressing a record row on a page with the tree navigation (`HasTreeNavigation`) no longer shows the drag label before you start dragging, and no longer leaves a small empty box next to the pointer after you let go. The label now appears only once you move the row more than a few pixels.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added
