@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-22
+
+### Fixed
+
+- Deleting or merging an item in the tree is now refused, with nothing changed, when there are items under it that the page doesn't show (a `where()` in your query or a global scope of the model), so those items are no longer left without a parent or removed along with it. The same check covers `TreeBuilder` saved through a relationship, and undoing an added or copied item. Trashed items under a soft deleting model don't count.
+- The open button of an item now links only to web pages (`http`, `https` and relative addresses), email addresses (`mailto:`) and phone numbers (`tel:`). When `getTreeNodeUrl()` returns any other kind of address, the button is not shown.
+
 ## [1.6.1] - 2026-12-11
 
 ### Fixed
