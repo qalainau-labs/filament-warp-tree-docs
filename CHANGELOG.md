@@ -2,7 +2,13 @@
 
 All notable changes to `qalainau/filament-warp-tree` are documented here.
 
-## [Unreleased]
+## [1.6.3] - 2026-12-25
+
+### Fixed
+
+- `TreeBuilder` saved through a relationship: saving a form opened earlier no longer undoes a colleague's rename or move, and no longer deletes the items they added. Only what you changed is written.
+- If you and a colleague changed the same thing, or you delete an item they renamed, moved or added something under, the save is now refused with a message and nothing is written.
+- *Rename* in the tree: saving the dialog without changing the name no longer puts back the old name over a colleague's rename. If you both renamed the item, the save is refused with a message and your text stays in the dialog.
 
 ## [1.6.2] - 2026-12-22
 

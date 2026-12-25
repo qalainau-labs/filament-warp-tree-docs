@@ -332,7 +332,7 @@ TreeBuilder::make('items')
     ->schema([TextInput::make('label')->required(), TextInput::make('url')])
 ```
 
-When the form is saved, rows are updated, added and deleted to match the tree, with their parent and order taken from where they are in it. Only the label and the fields of `schema()` are written. A row id that does not belong to this record — whatever the browser sends — is never updated: such an item is added as a new row.
+When the form is saved, what you changed is written: the rows you edited, added, moved or deleted, with their parent and order taken from where they are in the tree. What someone else changed or added after you opened the form is kept. If you both changed the same thing, or you delete an item they renamed, moved or added something under, nothing is saved and a message under the field says so; reload the page and make the change again. Only the label and the fields of `schema()` are written. A row id that does not belong to this record — whatever the browser sends — is never updated: such an item is added as a new row.
 
 | Method | What it does |
 | --- | --- |
@@ -726,6 +726,7 @@ What people can do:
 - **Hidden items are safe**: if your `getTreeQuery()`, the resource's query or a global scope of the model hides some rows, an item with such a row under it can't be deleted or merged, and a notice says so without naming the row (trashed rows of a soft deleting model don't count; Filament's tenant scope still applies). `TreeBuilder` saved through a relationship refuses to delete such a row too.
 - **Add** (*New department* above the tree, and *Add below* on each item) opens the resource's `form()` in a dialog. A resource that only has the tree page often has no `form()` (Filament's default is empty): then the dialog has just the name field (the title attribute, required), so you don't need to write a form only for this page. Override `getTreeNodeForm(Schema $schema)` on the page to use another form.
 - **History** lists who changed what, newest first. People limited to a branch (`visibleSubtree()`) see only the changes about items in their branch: a change that names an item they cannot see (a move from another branch, a merge into one, a move to or from the top level) is left out.
+- **Two people at once**: if someone else renamed an item after you opened *Rename*, saving without changing the name keeps theirs. If you changed it too, the save is refused and your text stays in the dialog.
 
 How it stays correct:
 
