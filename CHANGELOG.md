@@ -2,6 +2,15 @@
 
 All notable changes to `qalainau/filament-warp-tree` are documented here.
 
+## [Unreleased]
+
+## [1.6.4] - 2026-12-26
+
+### Security
+
+- A signed-in user who could open the CSV import of a tree could get the address of another file on the same storage disk. The field now takes only a file you upload.
+- Text that starts with a full-width `＝`, `＋`, `－` or `＠`, or with one of these signs after spaces, is now also written as text in the CSV export, so a spreadsheet does not run it as a formula.
+
 ## [1.6.3] - 2026-12-25
 
 ### Fixed
