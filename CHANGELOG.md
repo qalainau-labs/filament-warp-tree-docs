@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.6.5] - 2026-12-27
+
+### Fixed
+
+- On slower devices, the search box of a tree select did not get the focus when the list opened, so what you typed right away was lost. It now gets the focus as soon as the list is shown.
+
 ## [1.6.4] - 2026-12-26
 
 ### Security
