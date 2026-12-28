@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-tree` are documented here.
 
 ## [Unreleased]
 
+## [1.6.6] - 2026-12-28
+
+### Fixed
+
+- Searching a tree with words spread over the path found nothing when the longest word was in the name of a parent, such as `beverages water` for *Water* under *Beverages*. It now finds the item whichever word is in its own name.
+
 ## [1.6.5] - 2026-12-27
 
 ### Fixed

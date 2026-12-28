@@ -4,6 +4,7 @@ Before each release is tagged, the test suite runs on the combinations of PHP, L
 
 | Version | Tested | Combinations |
 | --- | --- | --- |
+| [1.6.6](1.6.6.md) | 2026-12-28 | PHP 8.3, 8.4, 8.5 × Laravel 12, 13 × 4 databases |
 | [1.6.5](1.6.5.md) | 2026-12-27 | PHP 8.3, 8.5 × Laravel 12, 13 × 1 databases |
 | [1.6.4](1.6.4.md) | 2026-12-26 | PHP 8.3, 8.4, 8.5 × Laravel 12, 13 × 2 databases |
 | [1.6.3](1.6.3.md) | 2026-12-25 | PHP 8.3, 8.4, 8.5 × Laravel 12, 13 × 4 databases |
